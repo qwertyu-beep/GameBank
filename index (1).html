@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#635bff">
+  <title>DidacPlay — банк игр и разминок</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#f5f6fb;--card:#fff;--text:#20243a;--muted:#737991;--primary:#635bff;--line:#e8eaf2;--shadow:0 12px 35px rgba(36,42,80,.08)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.wrap{max-width:1120px;margin:auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:850;letter-spacing:-.5px}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#776eff,#4c43e8);display:grid;place-items:center;color:white;font-size:22px;box-shadow:0 7px 18px #635bff45}
+    .header-actions{display:flex;gap:9px;align-items:center}.btn{padding:11px 16px;border-radius:12px;font-weight:700;background:#eeedff;color:var(--primary)}.btn.primary{background:var(--primary);color:#fff;box-shadow:0 7px 16px #635bff35}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--text)}.btn.danger{background:#fff0f0;color:#d33}
+    .hero{padding:34px;border-radius:24px;background:linear-gradient(115deg,#28245f,#625bfa);color:white;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+    .hero:after{content:"✦";position:absolute;right:8%;top:-65px;font-size:240px;color:#ffffff12}.eyebrow{text-transform:uppercase;letter-spacing:1.8px;font-size:11px;font-weight:800;color:#c9c6ff}.hero h1{font-size:clamp(27px,4vw,42px);line-height:1.12;max-width:650px;margin:12px 0}.hero p{color:#e0dfff;max-width:600px;line-height:1.6;margin:0}
+    .stats{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}.stat{background:#ffffff18;border:1px solid #ffffff24;padding:10px 14px;border-radius:12px;font-size:13px}.stat b{font-size:18px;margin-right:5px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 17px}.search{flex:1;min-width:210px;position:relative}.search input{padding-left:42px}.search:before{content:"⌕";position:absolute;left:15px;top:7px;font-size:25px;color:var(--muted)}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fff;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:#aaa5ff;box-shadow:0 0 0 3px #635bff17}
+    .toolbar select{width:auto;min-width:145px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 14px}.section-head h2{font-size:20px;margin:0}.muted{color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.game{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 4px 16px #242a5008;display:flex;flex-direction:column;min-height:250px;transition:.2s}.game:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.game-top{display:flex;justify-content:space-between;align-items:center}.tag{font-size:11px;font-weight:800;padding:6px 9px;border-radius:20px;background:#eeedff;color:#625bfa}.grade{font-size:12px;color:var(--muted);font-weight:700}.game h3{margin:15px 0 8px;font-size:18px}.game p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 15px}.meta{display:flex;gap:12px;color:var(--muted);font-size:12px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}.game-actions{display:flex;gap:7px;margin-top:13px}.game-actions button{font-size:12px;padding:8px 10px;border-radius:9px;background:#f2f2ff;color:#5d56e8;font-weight:700}.game-actions .edit{background:#f3f5f8;color:#52596d}
+    .empty{grid-column:1/-1;text-align:center;padding:45px 20px;background:#fff;border:1px dashed #d9dbea;border-radius:18px;color:var(--muted)}.notice{padding:12px 15px;border-radius:12px;background:#fff8e8;color:#8a6418;font-size:13px;margin-top:16px;line-height:1.5}.footer{text-align:center;color:#969bb0;font-size:12px;padding:35px 0 10px}
+    .modal-backdrop{position:fixed;inset:0;background:#17182b88;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-backdrop.show{display:flex}.modal{width:min(570px,100%);max-height:92vh;overflow:auto;background:white;border-radius:20px;padding:24px;box-shadow:0 25px 80px #0003}.modal h2{margin:0 0 18px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:13px}.field label{display:block;font-size:12px;font-weight:750;margin:0 0 6px;color:#555b70}.field.full{grid-column:1/-1}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.close-row{display:flex;justify-content:space-between;align-items:center}.close{background:#f1f2f7;border-radius:10px;padding:7px 11px;font-size:18px}
+    .authline{font-size:12px;color:var(--muted)}.authline button{background:none;color:var(--primary);font-weight:800;padding:0}.detail{white-space:pre-wrap;line-height:1.65;font-size:14px;color:#535a70}
+    @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.wrap{padding:15px}.hero{padding:25px 21px}.grid{grid-template-columns:1fr}.header-actions .btn{padding:9px 11px}.brand{font-size:18px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.toolbar select{flex:1}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">✦</div><span>DidacPlay</span></div>
+    <div class="header-actions">
+      <span class="authline" id="authStatus">Демо-режим</span>
+      <button class="btn ghost" id="authBtn">Войти</button>
+      <button class="btn primary" id="addBtn">＋ Добавить игру</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Учимся играя · 5–7 классы</div>
+    <h1>Банк дидактических игр и разминок</h1>
+    <p>Подборка активностей, которые помогают сделать урок интереснее, повторить материал и немного встряхнуться между заданиями.</p>
+    <div class="stats">
+      <div class="stat"><b id="totalCount">0</b> активностей</div>
+      <div class="stat"><b>5–7</b> классы</div>
+      <div class="stat"><b>2</b> формата: игры и разминки</div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="search"><input id="search" type="search" placeholder="Найти игру или тему..."></div>
+    <select id="gradeFilter" aria-label="Класс"><option value="">Все классы</option><option>5 класс</option><option>6 класс</option><option>7 класс</option><option>5–7 классы</option></select>
+    <select id="typeFilter" aria-label="Тип"><option value="">Все активности</option><option>Дидактическая игра</option><option>Разминка</option></select>
+    <select id="sortFilter" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="title">По названию</option><option value="time">По длительности</option></select>
+  </div>
+
+  <div class="section-head"><h2>Все активности</h2><span class="muted" id="resultCount"></span></div>
+  <main class="grid" id="gamesGrid"></main>
+  <div class="notice" id="setupNotice">Сейчас приложение работает в демо-режиме: записи сохраняются в этом браузере. Чтобы подключить общую базу Supabase, укажите URL и anon key проекта в настройках файла и создайте таблицу по SQL-инструкции в комментарии кода.</div>
+  <div class="footer">DidacPlay · Банк игр и разминок для 5–7 классов</div>
+</div>
+
+<div class="modal-backdrop" id="gameModal">
+  <div class="modal">
+    <div class="close-row"><h2 id="gameModalTitle">Новая активность</h2><button class="close" data-close="gameModal">×</button></div>
+    <form id="gameForm">
+      <input type="hidden" id="gameId">
+      <div class="form-grid">
+        <div class="field full"><label for="title">Название</label><input id="title" required maxlength="90" placeholder="Например, Словесная цепочка"></div>
+        <div class="field"><label for="grade">Класс</label><select id="grade"><option>5 класс</option><option>6 класс</option><option>7 класс</option><option>5–7 классы</option></select></div>
+        <div class="field"><label for="type">Тип</label><select id="type"><option>Дидактическая игра</option><option>Разминка</option></select></div>
+        <div class="field"><label for="duration">Длительность (мин.)</label><input id="duration" type="number" min="1" max="90" value="5" required></div>
+        <div class="field full"><label for="description">Краткое описание</label><textarea id="description" rows="2" maxlength="240" placeholder="Для чего нужна активность?"></textarea></div>
+        <div class="field full"><label for="instructions">Правила и ход проведения</label><textarea id="instructions" rows="4" placeholder="Опишите, что должны делать ученики..."></textarea></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn ghost" data-close="gameModal">Отмена</button><button class="btn primary" type="submit">Сохранить</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="close-row"><h2 id="detailTitle"></h2><button class="close" data-close="detailModal">×</button></div>
+    <div class="muted" id="detailMeta" style="margin-bottom:15px"></div>
+    <p id="detailDescription"></p>
+    <h3 style="font-size:14px">Правила проведения</h3>
+    <div class="detail" id="detailInstructions"></div>
+    <div class="modal-actions"><button class="btn primary" data-close="detailModal">Понятно</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="authModal">
+  <div class="modal">
+    <div class="close-row"><h2>Вход для редактора</h2><button class="close" data-close="authModal">×</button></div>
+    <p class="muted">Войдите через аккаунт Supabase, чтобы добавлять, изменять и удалять активности в общей базе.</p>
+    <form id="authForm">
+      <div class="field"><label for="email">Электронная почта</label><input id="email" type="email" required></div>
+      <div class="field"><label for="password">Пароль</label><input id="password" type="password" required minlength="6"></div>
+      <div class="modal-actions"><button type="button" class="btn ghost" data-close="authModal">Отмена</button><button type="submit" class="btn primary">Войти</button></div>
+    </form>
+    <p class="muted">Сначала зарегистрируйте пользователя в Supabase → Authentication → Users.</p>
+  </div>
+</div>
+
+<script>
+/*
+  SUPABASE НАСТРОЙКА:
+  1. Создайте проект на https://supabase.com
+  2. Откройте Project Settings → API и скопируйте Project URL и anon/public key.
+  3. Вставьте значения ниже вместо пустых строк.
+  4. В Supabase → SQL Editor выполните:
+
+  create table public.games (
+    id uuid primary key default gen_random_uuid(),
+    title text not null,
+    grade text not null,
+    type text not null,
+    duration integer not null default 5,
+    description text default '',
+    instructions text default '',
+    created_at timestamptz not null default now()
+  );
+
+  alter table public.games enable row level security;
+
+  create policy "Anyone can read games"
+  on public.games for select using (true);
+
+  create policy "Authenticated users can add games"
+  on public.games for insert to authenticated
+  with check (true);
+
+  create policy "Authenticated users can update games"
+  on public.games for update to authenticated
+  using (true) with check (true);
+
+  create policy "Authenticated users can delete games"
+  on public.games for delete to authenticated
+  using (true);
+
+  5. В Supabase → Authentication → Providers проверьте Email.
+  6. Создайте аккаунт в Authentication → Users (Add user).
+  7. Разместите этот index.html на Vercel. В проекте Vercel добавьте index.html
+     в корень репозитория и нажмите Deploy.
+
+  ВАЖНО: используйте только anon/public key в браузере. Никогда не вставляйте
+  service_role key в HTML. Доступ к редактированию защищён входом и RLS.
+*/
+const SUPABASE_URL = ""; // например: https://xxxxxxxx.supabase.co
+const SUPABASE_ANON_KEY = ""; // anon/public key
+const hasSupabaseConfig = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
+const supabaseClient = hasSupabaseConfig && window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+const starterGames = [
+  {id:"demo-1",title:"Словесная цепочка",grade:"5–7 классы",type:"Дидактическая игра",duration:7,description:"Повторяем слова и тренируем быстроту мышления.",instructions:"Первый ученик называет слово по теме урока. Следующий называет новое слово, которое начинается на последнюю букву предыдущего. Повторять слова нельзя. Можно играть командами."},
+  {id:"demo-2",title:"Верю — не верю",grade:"6 класс",type:"Дидактическая игра",duration:8,description:"Проверяем знания с помощью коротких утверждений.",instructions:"Учитель читает утверждения по теме. Если утверждение верное, ученики показывают большой палец вверх, если неверное — вниз. После каждого ответа попросите объяснить решение."},
+  {id:"demo-3",title:"Повтори движение",grade:"5–7 классы",type:"Разминка",duration:3,description:"Короткая двигательная пауза для переключения внимания.",instructions:"Учитель показывает простые движения: хлопок, поворот, поднятие рук. Класс повторяет. Постепенно ускоряйте темп и добавляйте новые движения."},
+  {id:"demo-4",title:"Найди пару",grade:"7 класс",type:"Дидактическая игра",duration:10,description:"Соединяем понятия с определениями или примерами.",instructions:"Подготовьте карточки: на одних напишите термины, на других — определения. Раздайте карточки ученикам. Задача — найти свою пару и объяснить связь."},
+  {id:"demo-5",title:"Энергичный старт",grade:"5–7 классы",type:"Разминка",duration:4,description:"Помогает взбодриться в начале или середине урока.",instructions:"Попросите учеников встать. Выполните 5 лёгких наклонов, 5 круговых движений плечами и 5 спокойных вдохов. Учитывайте возможности учеников, движения выполняются без усилия."},
+  {id:"demo-6",title:"Быстрый ответ",grade:"5 класс",type:"Дидактическая игра",duration:5,description:"Закрепляем пройденную тему в формате блиц-опроса.",instructions:"Учитель задаёт короткие вопросы. Ученики отвечают по очереди или записывают ответы на листочках за ограниченное время. За правильный ответ команда получает балл."}
+];
+let games = [];
+let currentUser = null;
+let demoMode = !supabaseClient;
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function localRead(){try{return JSON.parse(localStorage.getItem("didacplay_games")) || starterGames}catch{return starterGames}}
+function localWrite(){localStorage.setItem("didacplay_games",JSON.stringify(games))}
+async function loadGames(){
+  if(supabaseClient){
+    const {data,error}=await supabaseClient.from("games").select("*").order("created_at",{ascending:false});
+    if(!error){games=data||[];demoMode=false;$("setupNotice").style.display="none"}
+    else {console.error(error);games=localRead();demoMode=true;$("setupNotice").textContent="Не удалось загрузить данные Supabase. Проверьте таблицу games и политики RLS. Пока показаны локальные демо-данные."}
+  } else games=localRead();
+  render();
+}
+function render(){
+  const q=$("search").value.trim().toLowerCase(), grade=$("gradeFilter").value, type=$("typeFilter").value, sort=$("sortFilter").value;
+  let list=games.filter(g=>(!grade||g.grade===grade||g.grade==="5–7 классы")&&(!type||g.type===type)&&[g.title,g.description,g.instructions,g.grade].join(" ").toLowerCase().includes(q));
+  if(sort==="title")list.sort((a,b)=>a.title.localeCompare(b.title,"ru"));
+  if(sort==="time")list.sort((a,b)=>(a.duration||0)-(b.duration||0));
+  $("totalCount").textContent=games.length;$("resultCount").textContent=`Найдено: ${list.length}`;
+  $("gamesGrid").innerHTML=list.length?list.map(g=>`
+    <article class="game">
+      <div class="game-top"><span class="tag">${esc(g.type)}</span><span class="grade">${esc(g.grade)}</span></div>
+      <h3>${esc(g.title)}</h3><p>${esc(g.description||"Описание пока не добавлено.")}</p>
+      <div class="meta"><span>◷ ${Number(g.duration)||5} мин.</span><span>Для ${esc(g.grade.toLowerCase())}</span></div>
+      <div class="game-actions"><button onclick="showDetails('${esc(g.id)}')">Подробнее</button>${currentUser?`<button class="edit" onclick="editGame('${esc(g.id)}')">Изменить</button><button class="edit" onclick="deleteGame('${esc(g.id)}')">Удалить</button>`:""}</div>
+    </article>`).join(""):`<div class="empty"><div style="font-size:30px;margin-bottom:8px">⌕</div>Ничего не найдено. Попробуйте изменить фильтры или добавить новую активность.</div>`;
+}
+function showDetails(id){const g=games.find(x=>String(x.id)===String(id));if(!g)return;$("detailTitle").textContent=g.title;$("detailMeta").textContent=`${g.grade} · ${g.type} · ${g.duration} мин.`;$("detailDescription").textContent=g.description||"";$("detailInstructions").textContent=g.instructions||"Правила пока не добавлены.";$("detailModal").classList.add("show")}
+function openGameForm(g){$("gameForm").reset();$("gameId").value=g?.id||"";$("gameModalTitle").textContent=g?"Изменить активность":"Новая активность";if(g){$("title").value=g.title;$("grade").value=g.grade;$("type").value=g.type;$("duration").value=g.duration;$("description").value=g.description||"";$("instructions").value=g.instructions||""}$("gameModal").classList.add("show")}
+function editGame(id){const g=games.find(x=>String(x.id)===String(id));if(g)openGameForm(g)}
+async function saveGame(payload,id){
+  if(supabaseClient&&!demoMode){
+    if(!currentUser){alert("Для сохранения войдите в аккаунт.");return}
+    const result=id?await supabaseClient.from("games").update(payload).eq("id",id):await supabaseClient.from("games").insert(payload);
+    if(result.error){alert("Ошибка Supabase: "+result.error.message);return}
+    await loadGames();
+  }else{
+    if(id){games=games.map(g=>String(g.id)===String(id)?{...g,...payload}:g)}
+    else games.unshift({...payload,id:"local-"+Date.now(),created_at:new Date().toISOString()});
+    localWrite();render();
+  }
+}
+async function deleteGame(id){
+  if(!confirm("Удалить эту активность?"))return;
+  if(supabaseClient&&!demoMode){
+    const {error}=await supabaseClient.from("games").delete().eq("id",id);
+    if(error){alert("Ошибка удаления: "+error.message);return}await loadGames();
+  }else{games=games.filter(g=>String(g.id)!==String(id));localWrite();render()}
+}
+function updateAuthUI(){
+  $("authStatus").textContent=currentUser?currentUser.email:(demoMode?"Демо-режим":"Вы не вошли");
+  $("authBtn").textContent=currentUser?"Выйти":"Войти";$("addBtn").style.display=currentUser||demoMode?"inline-block":"none";render();
+}
+$("addBtn").addEventListener("click",()=>openGameForm());
+$("authBtn").addEventListener("click",async()=>{if(currentUser){await supabaseClient.auth.signOut();currentUser=null;updateAuthUI()}else $("authModal").classList.add("show")});
+$("gameForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("gameId").value||null;const payload={title:$("title").value.trim(),grade:$("grade").value,type:$("type").value,duration:Number($("duration").value),description:$("description").value.trim(),instructions:$("instructions").value.trim()};await saveGame(payload,id);$("gameModal").classList.remove("show")});
+$("authForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){alert("Сначала добавьте URL и anon key Supabase в файл index.html.");return}const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){alert(error.message);return}currentUser=data.user;$("authModal").classList.remove("show");updateAuthUI()});
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).classList.remove("show")));
+document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show")}));
+["search","gradeFilter","typeFilter","sortFilter"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
+(async()=>{
+  if(supabaseClient){
+    const {data}=await supabaseClient.auth.getSession();currentUser=data.session?.user||null;
+    supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAuthUI()});
+  }
+  await loadGames();updateAuthUI();
+})();
+</script>
+</body>
+</html>
